@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vibi Frontend Demo</title>
+</head>
+<body>
+  <h1>Vibi - Demo</h1>
+    <section>
+    <h2>Thêm user</h2>
+    <form id="addForm">
+      <input id="email" placeholder="email (will be used as username)" required maxlength="150" />
+      <input id="fullName" placeholder="Full name" maxlength="100" />
+      <input id="password" placeholder="password" type="password" required />
+      <button type="submit">Thêm</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Danh sách users</h2>
+    <button id="reload">Tải lại</button>
+    <ul id="users"></ul>
+  </section>
+
+  <script>
+    async function loadUsers() {
+      const res = await fetch('/api/users');
+      const users = await res.json();
+      const ul = document.getElementById('users');
+      ul.innerHTML = '';
+      users.forEach(u => {
+        const li = document.createElement('li');
+        li.textContent = `${u.username} (id=${u.id})`;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('addForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const fullName = document.getElementById('fullName').value || email;
+      const password = document.getElementById('password').value;
+      await fetch('/api/users', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,fullName,password})});
+      document.getElementById('username').value='';
+      document.getElementById('email').value='';
+      document.getElementById('fullName').value='';
+      document.getElementById('password').value='';
+      await loadUsers();
+    });
+
+    document.getElementById('reload').addEventListener('click', loadUsers);
+    loadUsers();
+  </script>
+</body>
+</html>
